@@ -1,0 +1,184 @@
+---
+title: "2026년 12월 월간 기업·산업 분석"
+subtitle: "HBM4 주도권 재편 — 삼성전자·SK하이닉스와 2027 수익성의 조건"
+author: "Alpha Hunter"
+date: "2026-12-27"
+lang: ko
+jupyter: python3
+format:
+  html:
+    theme:
+      dark: darkly
+      light: flatly
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    code-fold: true
+    smooth-scroll: true
+    embed-resources: true
+    lightbox: true
+execute:
+  echo: false
+  warning: false
+---
+
+::: {.callout-warning}
+## 연구 목적 고지
+이 글은 DART·기업 공식 IR·증권사 공개 리서치·시장조사기관 공개자료를 바탕으로 한 **정보·연구 목적**의 기업·산업 분석이다. **투자자문이나 특정 증권의 매수·매도·보유 권유가 아니다.** 데이터 기준일은 **2026년 12월 27일**이며 이후 발표와 시장가격은 반영하지 않았다.
+:::
+
+```{python}
+import pandas as pd, numpy as np, matplotlib.pyplot as plt
+plt.style.use("dark_background")
+plt.rcParams["font.family"]=["Noto Sans CJK KR","NanumBarunGothic","DejaVu Sans"]
+plt.rcParams["axes.unicode_minus"]=False
+ACC,BLUE,GREEN,RED,PURPLE,MUTED,BG="#f59e0b","#3b82f6","#22c55e","#ef4444","#a855f7","#94a3b8","#111122"
+def finish(ax,title,sub=""):
+    ax.set_facecolor(BG); ax.set_title(title,loc="left",color=ACC,fontweight="bold",fontsize=15,pad=16)
+    if sub: ax.text(0,1.02,sub,transform=ax.transAxes,color=MUTED,fontsize=9)
+    ax.grid(alpha=.18); ax.spines[["top","right"]].set_visible(False)
+def labels(ax,vals,fmt="{:.1f}"):
+    lo,hi=ax.get_ylim(); off=(hi-lo)*.025
+    for i,v in enumerate(vals): ax.text(i,v+off,fmt.format(v),ha="center",fontsize=9,fontweight="bold")
+```
+
+# 월간 결론
+
+12월의 핵심 변화는 **HBM4 수요 성장 자체보다 공급사별 가격·고객·제품 믹스가 2027년 수익성을 갈라놓기 시작했다는 점**이다. TrendForce는 2027년 HBM 매출 점유율을 삼성전자 40%, SK하이닉스 32%, Micron 23%로 전망했다. 이는 2026년의 34%, 45%, 21%에서 큰 순위 변화다. 전망의 근거는 삼성전자의 HBM4 성능 안정화와 Rubin Ultra·MI500·ASIC 고객 확대, SK하이닉스의 NVIDIA 비중과 상대적으로 낮은 계약가격이다.
+
+그러나 시장점유율 전망을 기업가치 결론으로 바로 옮겨서는 안 된다. 삼성전자는 3분기 연결 매출 195.3조 원, 영업이익 107.4조 원을 기록했고 DS가 이익 대부분을 만들었다. SK하이닉스는 매출 104.6조 원, 영업이익 83.3조 원, 영업이익률 80%를 기록했다. **삼성은 규모와 고객 다변화, SK하이닉스는 수익성과 장기계약 가시성**이 강점이다.
+
+| 12월 체크포인트 | 확인치 | Alpha Hunter 해석 |
+|---|---:|---|
+| 삼성전자 3Q26 매출 / 영업이익 | 195.3조 / 107.4조 원 | DS 이익 집중, HBM4·서버 DRAM 동시 확대 |
+| SK하이닉스 3Q26 매출 / 영업이익 | 104.6조 / 83.3조 원 | OPM 80%, HBM4·서버 제품 믹스 효과 |
+| 글로벌 DRAM 3Q26 매출 | 1,926억 달러, +24.5% QoQ | AI와 LTA 추가 주문이 가격 지지 |
+| 4Q26 범용 DRAM 가격 전망 | +10~15% QoQ | 상승 지속, 속도는 둔화 |
+| 2027 HBM 매출 점유율 전망 | 삼성 40%·SK 32%·Micron 23% | 출하량뿐 아니라 계약가격이 순위 변화 주도 |
+| SK하이닉스 2027~28 LTA | 생산능력 50% 이상 | 수요 가시성 개선, 가격 상단은 계약조건 영향 |
+
+# 기업분석 1 — 삼성전자
+
+## 3분기: DS의 압도적 레버리지
+
+삼성전자의 3분기 연결 매출은 전분기보다 14%, 영업이익은 20% 늘었다. DS 매출 147.1조 원, 영업이익 106.5조 원으로 연결 영업이익의 99%를 차지했다. 반면 DX는 0.8조 원 영업손실을 냈다. 메모리 가격 상승이 공급자에는 이익이지만 세트 사업에는 원가 압박이라는 양면성을 같은 회사 안에서 보여준다.
+
+```{python}
+#| label: fig-samsung-q3
+#| lightbox: true
+#| fig-cap: "그림 1. 삼성전자 3Q26 연결·DS 실적. 출처: 삼성전자 공식 실적발표, 2026-10-29."
+v=pd.DataFrame({"구분":["연결","DS"],"매출":[195.3,147.1],"영업이익":[107.4,106.5]})
+fig,ax=plt.subplots(figsize=(9,5)); x=np.arange(2); w=.34
+ax.bar(x-w/2,v["매출"],w,color=BLUE,label="매출"); ax.bar(x+w/2,v["영업이익"],w,color=ACC,label="영업이익")
+ax.set_xticks(x,v["구분"]); ax.set_ylabel("조 원"); finish(ax,"삼성전자: DS가 연결 이익을 사실상 전부 견인","HBM4·서버 DDR5·eSSD의 동시 확대"); ax.legend(frameon=False); plt.tight_layout(); plt.show()
+```
+
+미래에셋증권은 3분기 DRAM 출하량이 3% QoQ 늘고 ASP가 19% 상승한 것으로 추정했다. 2027년에는 DRAM 출하량 +22%, ASP +33%, NAND 출하량 +22%, ASP +26%를 전망했다. 이 추정은 가격과 물량이 동시에 성장한다는 낙관 시나리오다. 실제 검증 항목은 HBM4 고객 인증, 2나노 HPC 가동률, 대규모 CAPEX 이후 감가상각과 수율이다.
+
+```{python}
+#| label: fig-samsung-price-volume
+#| lightbox: true
+#| fig-cap: "그림 2. 삼성전자 메모리 가격·물량 공개 추정. 3Q26은 QoQ, 2027E는 YoY. 출처: 미래에셋증권 공개 리서치, 2026-10-30."
+d=pd.DataFrame({"지표":["3Q26 DRAM\n출하","3Q26 DRAM\nASP","2027E DRAM\n출하","2027E DRAM\nASP","2027E NAND\n출하","2027E NAND\nASP"],"증가율":[3,19,22,33,22,26]})
+fig,ax=plt.subplots(figsize=(10,5)); ax.bar(d["지표"],d["증가율"],color=[MUTED,ACC,BLUE,GREEN,BLUE,GREEN]); labels(ax,d["증가율"],"+{:.0f}%"); ax.set_ylabel("증가율"); finish(ax,"삼성전자: 가격에서 물량 동반 성장으로","증권사 전망은 실적이 아니며 고객 인증·수율 확인 필요"); plt.tight_layout(); plt.show()
+```
+
+# 기업분석 2 — SK하이닉스
+
+## 최고 수익성과 장기계약의 교환조건
+
+SK하이닉스 3분기 매출은 전분기 대비 32%, 영업이익은 38% 늘었다. HBM4와 서버 DDR5가 성장을 주도했고, 회사는 2027~2028년 생산능력의 50% 이상을 LTA로 확보했다고 밝혔다. 수요 가시성과 다운사이클 방어에는 유리하다. 다만 장기계약 가격이 현물·신규 계약 상승폭을 모두 반영하지 못하면 상승 국면의 이익 탄력성은 제한될 수 있다.
+
+```{python}
+#| label: fig-hynix-trend
+#| lightbox: true
+#| fig-cap: "그림 3. SK하이닉스 2026년 분기 실적. 출처: SK hynix 공식 3Q26 실적발표."
+h=pd.DataFrame({"분기":["1Q26","2Q26","3Q26"],"매출":[52.5763,79.3187,104.6155],"영업이익":[37.6103,60.5426,83.3338]})
+fig,ax=plt.subplots(figsize=(10,5)); x=np.arange(3); w=.34
+ax.bar(x-w/2,h["매출"],w,color=BLUE,label="매출"); ax.bar(x+w/2,h["영업이익"],w,color=ACC,label="영업이익"); ax.set_xticks(x,h["분기"]); ax.set_ylabel("조 원")
+finish(ax,"SK하이닉스: 세 분기 연속 강한 영업레버리지","3Q26 영업이익률 79.7%"); ax.legend(frameon=False); plt.tight_layout(); plt.show()
+```
+
+3분기 순이익은 전분기보다 감소했다. 영업이익과 순이익이 다른 방향으로 움직인 만큼 Kioxia 투자와 환원 정책 같은 영업외 항목을 영업 체력과 분리해야 한다. 회사는 Solidigm IPO 검토를 중단하고 Kioxia 투자이익 대부분을 주주에게 환원하겠다고 밝혔다. 장기 계약, 생산능력 확대, 환원 재원이 동시에 커지는 국면이므로 2027년에는 매출 성장보다 **CAPEX 이후 잉여현금흐름**이 더 중요한 확인 지표다.
+
+```{python}
+#| label: fig-hynix-profit-quality
+#| lightbox: true
+#| fig-cap: "그림 4. SK하이닉스 2Q26·3Q26 영업이익과 순이익. 출처: 회사 공식 실적발표."
+p=pd.DataFrame({"분기":["2Q26","3Q26"],"영업이익":[60.5426,83.3338],"순이익":[93.9226,39.7756]})
+fig,ax=plt.subplots(figsize=(9,5)); x=np.arange(2); w=.34
+ax.bar(x-w/2,p["영업이익"],w,color=ACC,label="영업이익"); ax.bar(x+w/2,p["순이익"],w,color=GREEN,label="순이익"); ax.set_xticks(x,p["분기"]); ax.set_ylabel("조 원")
+finish(ax,"영업 체력과 영업외 손익을 분리한다","3Q 영업이익은 증가했지만 순이익은 감소"); ax.legend(frameon=False); plt.tight_layout(); plt.show()
+```
+
+# 산업분석 — HBM4의 경쟁축이 바뀐다
+
+TrendForce는 2027년 삼성전자가 HBM 매출 점유율 40%로 1위를 되찾고, SK하이닉스는 32%, Micron은 23%가 될 것으로 전망했다. 2026년 대비 삼성 +6%p, SK하이닉스 -13%p, Micron +2%p다. 핵심은 기술 순위 하나가 아니다.
+
+1. **고객 믹스:** NVIDIA 외에 AMD와 CSP ASIC 수요가 커진다.
+2. **계약가격:** 같은 HBM4라도 고객 관계와 계약 시점에 따라 ASP가 다르다.
+3. **제품 사양:** 8단·12단 조합과 베이스 다이, 패키징 수율이 공급 가능한 비트 수를 바꾼다.
+4. **범용 DRAM 기회비용:** HBM 투입이 늘수록 서버·PC·모바일 DRAM 공급이 줄어 가격을 지지한다.
+
+```{python}
+#| label: fig-hbm-share
+#| lightbox: true
+#| fig-cap: "그림 5. HBM 공급사별 매출 점유율 전망. 출처: TrendForce, 2026-12-24. 합계가 100% 미만인 잔여는 기타."
+s=pd.DataFrame({"기업":["Samsung","SK hynix","Micron"],"2026":[34,45,21],"2027E":[40,32,23]})
+fig,ax=plt.subplots(figsize=(10,5)); x=np.arange(3); w=.34
+ax.bar(x-w/2,s["2026"],w,color=MUTED,label="2026"); ax.bar(x+w/2,s["2027E"],w,color=ACC,label="2027E"); ax.set_xticks(x,s["기업"]); ax.set_ylabel("HBM 매출 점유율 (%)")
+finish(ax,"HBM4: 2027년 매출 리더십 재편 전망","출하량뿐 아니라 고객·계약가격 차이가 매출 점유율을 결정"); ax.legend(frameon=False); plt.tight_layout(); plt.show()
+```
+
+DRAM 전체 시장도 상승을 이어갔다. 3분기 산업 매출은 1,926억 달러로 24.5% QoQ 늘었다. 삼성 DRAM 매출은 728억 달러, SK하이닉스 553억 달러, Micron 397.5억 달러로 집계됐다. 시장점유율은 각각 37.8%, 28.7%, 20.6%다. 4분기 범용 DRAM 계약가격은 10~15%, HBM 포함 전체 DRAM은 15~20% 상승 전망이지만 LTA 가격 상한과 PC·스마트폰의 구매력 한계가 상승폭을 줄일 수 있다.
+
+```{python}
+#| label: fig-dram-ranking
+#| lightbox: true
+#| fig-cap: "그림 6. 3Q26 DRAM 매출과 점유율. 출처: TrendForce, 2026-12-01."
+r=pd.DataFrame({"기업":["Samsung","SK hynix","Micron"],"매출":[72.8,55.34,39.75],"점유율":[37.8,28.7,20.6]})
+fig,ax=plt.subplots(figsize=(10,5)); bars=ax.bar(r["기업"],r["매출"],color=[ACC,GREEN,BLUE]); ax.set_ylabel("십억 달러"); labels(ax,r["매출"],"${:.1f}B")
+for i,v in enumerate(r["점유율"]): ax.text(i,r["매출"][i]*.55,f"점유율\n{v:.1f}%",ha="center",fontweight="bold",color="white")
+finish(ax,"3Q26 DRAM: 삼성 규모, SK 성장률, Micron 가격 상한","산업 매출 $192.6B, QoQ +24.5%"); plt.tight_layout(); plt.show()
+```
+
+# 2027 시나리오와 위험
+
+| 시나리오 | 확인 조건 | 상대적으로 유리한 구조 | 반증 신호 |
+|---|---|---|---|
+| HBM4 공급부족 지속 | HBM4 capacity sold-out, 수율 완만 개선 | 세 공급사 모두, 패키징·검사 밸류체인 | 고객 사양 축소가 총 비트 수요 감소로 연결 |
+| 고객 다변화 가속 | Rubin·MI500·ASIC 동시 램프 | 삼성전자·Micron | 인증 지연, 베이스 다이 수율 부진 |
+| LTA 안정성 우위 | 현물가 하락, 계약물량 유지 | SK하이닉스 | 가격 상한으로 상승기 ASP 격차 확대 |
+| 소비자 수요 파괴 | PC·스마트폰 생산계획 하향 | HBM·미국 CSP 노출이 높은 공급사 | 서버 투자 둔화와 수출통제 확대 |
+| CAPEX 후유증 | 감가상각 증가, 신규 팹 램프 | 기존 설비 수율이 높은 업체 | 2028년 범용 DRAM 공급과잉 |
+
+12월 말 현물 DRAM 거래는 연말 재고정리로 약해졌고, 모바일 DRAM·NAND는 소비자 수요 둔화 신호가 먼저 나타났다. 따라서 “AI 메모리 부족”과 “모든 메모리 가격의 영구 상승”은 같은 명제가 아니다. 2027년에는 HBM4·서버 DDR5와 LPDDR4X·소비자 NAND의 방향이 갈라질 수 있다.
+
+# 다음 호까지 확인할 항목
+
+1. 삼성전자·SK하이닉스 4분기 실제 HBM4 출하와 ASP를 확인한다.
+2. 2027년 HBM 매출 점유율 전망이 고객 인증과 생산수율로 검증되는지 추적한다.
+3. LTA 가격 상한이 현물·신규 계약가 대비 얼마나 큰 차이를 만드는지 본다.
+4. PC·스마트폰 생산 하향이 범용 DRAM·NAND 재고로 번지는지 확인한다.
+5. CAPEX와 감가상각 증가 이후 잉여현금흐름 및 주주환원을 비교한다.
+6. 미국 수출통제와 중국 HBM 국산화가 2027년 고객·지역 믹스에 미치는 영향을 업데이트한다.
+
+# 출처와 재현 기준
+
+- [삼성전자, 2026년 3분기 실적 발표, 2026-10-29](https://news.samsung.com/kr/%EC%82%BC%EC%84%B1%EC%A0%84%EC%9E%90-2026%EB%85%84-3%EB%B6%84%EA%B8%B0-%EC%8B%A4%EC%A0%81-%EB%B0%9C%ED%91%9C)
+- [삼성전자, 2026년 3분기 IR·분기보고서](https://www.samsung.com/global/ir/financial-information/earnings-release/)
+- [SK hynix, 3Q26 Financial Results, 2026-10-28](https://news.skhynix.com/en/q3-2026-business-results/)
+- [TrendForce, Global DRAM Industry Revenue Rises 24.5% QoQ in 3Q26, 2026-12-01](https://www.trendforce.com/presscenter/news/20261201-13333.html)
+- [TrendForce, Samsung Poised to Reclaim HBM Revenue Leadership in 2027, 2026-12-24](https://www.trendforce.com/presscenter/news/20261224-13372.html)
+- [TrendForce, DRAM Market Bulletin, 2026-12-23](https://www.trendforce.com/research/download/RP261223GF)
+- [TrendForce, Mobile DRAM Industry Analysis 4Q26, 2026-12-03](https://www.trendforce.com/research/download/RP261203JA)
+- [미래에셋증권, Samsung Electronics 3Q26 review, 2026-10-30](https://securities.miraeasset.com/newir/view/pc/en/investor/researchReportsView.jsp?messageId=2343811)
+- [미래에셋증권, SK hynix 업황만 보고 간다, 2026-10-06](https://securities.miraeasset.com/newir/view/pc/en/investor/researchReportsView.jsp?messageId=2343193)
+
+공개 접근 가능한 자료만 사용했다. 전망치에는 `E`를 붙였고 실적과 구분했다. 유료 리포트 전문, 비공개 IR, 실시간 계좌·개인정보는 사용하지 않았다. 모든 차트는 문서 안의 고정값으로 재현된다.
+
+```{=html}
+<script>
+document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll("a.lightbox").forEach(a=>{const i=a.querySelector("img[src^='data:image/']");if(i)a.href=i.src})});
+</script>
+```
